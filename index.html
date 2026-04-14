@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merchant Intelligence Monitor</title>
+
+  <style>
+    :root {
+      --bg: #050505;
+      --fg: #f5f5f7;
+      --muted: #a1a1aa;
+      --muted-2: #7c7c85;
+      --line: rgba(255,255,255,0.08);
+      --line-soft: rgba(255,255,255,0.05);
+
+      --header-height: 84px;
+      --themes-height: 38px;
+      --section-title-height: 52px;
+      --ticker-height: 48px;
+
+      --merchant: #86efac;
+      --operations: #93c5fd;
+      --platform: #fca5a5;
+      --crossborder: #fbbf24;
+      --network: #c4b5fd;
+      --stablecoin: #d8b4fe;
+      --treasury: #f9a8d4;
+      --neutral: #e5e7eb;
+
+      --shadow-1: 0 10px 30px rgba(0,0,0,0.22);
+      --shadow-2: 0 20px 50px rgba(0,0,0,0.28);
+      --radius-xl: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top left, rgba(120,120,140,0.10), transparent 28%),
+        radial-gradient(circle at top right, rgba(90,120,255,0.08), transparent 24%),
+        linear-gradient(180deg, #080809 0%, #050505 100%);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(to bottom, rgba(255,255,255,0.02), transparent 18%),
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,0.04), transparent 18%);
+      z-index: 0;
+    }
+
+    .mainHeader {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      height: var(--header-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 22px;
+      background: rgba(18,18,20,0.72);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      backdrop-filter: blur(24px) saturate(155%);
+      -webkit-backdrop-filter: blur(24px) saturate(155%);
+      box-shadow: var(--shadow-1);
+      z-index: 30;
+    }
+
+    .headerLeft {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .headerTitle {
+      font-size: 24px;
+      font-weight: 680;
+      letter-spacing: -0.03em;
+      color: #fafafa;
+      white-space: nowrap;
+    }
+
+    .liveRow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #c7c9d1;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .livePill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(134,239,172,0.08);
+      border: 1px solid rgba(134,239,172,0.18);
+      color: #86efac;
+      white-space: nowrap;
+    }
+
+    .liveDot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #86efac;
+      box-shadow: 0 0 10px rgba(134,239,172,0.75);
+      animation: pulseLive 1.7s infinite ease-in-out;
+    }
+
+    .refreshNote {
+      color: #aeb3bd;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.82); }
+    }
+
+    .headerClock {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .clockRow {
+      font-size: 14px;
+      color: #d4d4d8;
+      line-height: 1.2;
+      white-space: nowrap;
+      text-align: right;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .dateRow {
+      font-size: 12px;
+      color: var(--muted-2);
+      white-space: nowrap;
+      text-align: right;
+      letter-spacing: 0.01em;
+    }
+
+    .themesBar {
+      position: absolute;
+      top: calc(10px + var(--header-height) + 8px);
+      left: 10px;
+      right: 10px;
+      height: var(--themes-height);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px;
+      background: rgba(18,18,20,0.58);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: var(--shadow-1);
+      z-index: 28;
+      overflow: hidden;
+    }
+
+    .themesLabel {
+      flex: 0 0 auto;
+      color: #bfc4cf;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .themesViewport {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-right: 18px;
+    }
+
+    .themesViewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .themesTrack {
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+      min-width: max-content;
+      padding-right: 12px;
+    }
+
+    .themeChip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.03);
+      color: #d7d9e0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .container {
+      position: absolute;
+      top: calc(10px + var(--header-height) + 8px + var(--themes-height) + 8px);
+      left: 10px;
+      right: 10px;
+      bottom: calc(10px + var(--ticker-height) + 8px);
+      z-index: 10;
+    }
+
+    .feedShell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(18,18,20,0.82) 0%, rgba(12,12,14,0.76) 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      box-shadow: var(--shadow-2);
+    }
+
+    .feedTitle {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 15;
+      height: var(--section-title-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--line-soft);
+      background: linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.018) 100%);
+      letter-spacing: -0.01em;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .feedTitleText {
+      font-size: 16px;
+      font-weight: 660;
+      color: #f3f4f6;
+      white-space: nowrap;
+    }
+
+    .feedTitleRight {
+      font-size: 11px;
+      color: #9ca3af;
+      letter-spacing: 0.02em;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .viewport {
+      position: absolute;
+      top: var(--section-title-height);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      padding: 10px 18px 18px 18px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 96%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 96%, transparent 100%);
+    }
+
+    .track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      will-change: transform;
+      animation-name: scrollUp;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      animation-duration: var(--duration, 240s);
+      animation-play-state: running;
+    }
+
+    .block {
+      width: 100%;
+    }
+
+    .highSignalWrap {
+      margin: 2px 0 16px 0;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.07);
+      background: linear-gradient(180deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.026) 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    .highSignalTitle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f9a8d4;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .highSignalItem {
+      padding: 8px 2px 10px 2px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .highSignalItem:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .highSignalHeadline {
+      font-size: 15px;
+      line-height: 1.34;
+      font-weight: 625;
+      color: #f5f5f7;
+      letter-spacing: -0.02em;
+    }
+
+    .item {
+      margin: 10px 0;
+      padding: 16px 16px 15px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.055);
+      background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.022) 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.035);
+      position: relative;
+    }
+
+    .heroCard {
+      border-color: rgba(134,239,172,0.14);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.04),
+        0 0 18px rgba(134,239,172,0.035);
+    }
+
+    .metaRow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.07);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .tag.merchant { color: var(--merchant); }
+    .tag.operations { color: var(--operations); }
+    .tag.platform { color: var(--platform); }
+    .tag.crossborder { color: var(--crossborder); }
+    .tag.network { color: var(--network); }
+    .tag.stablecoin { color: var(--stablecoin); }
+    .tag.treasury { color: var(--treasury); }
+    .tag.neutral { color: var(--neutral); }
+
+    .statusTag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.035);
+      color: #e5e7eb;
+      white-space: nowrap;
+    }
+
+    .statusTag.high { color: #fca5a5; border-color: rgba(252,165,165,0.18); }
+    .statusTag.market { color: #86efac; border-color: rgba(134,239,172,0.18); }
+    .statusTag.watch { color: #93c5fd; border-color: rgba(147,197,253,0.18); }
+
+    .signalBadge {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      color: #cfd3dc;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .signalDots {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .signalDot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+    }
+
+    .signalDot.on {
+      background: #f9a8d4;
+      box-shadow: 0 0 8px rgba(249,168,212,0.35);
+    }
+
+    .headline {
+      font-size: 17px;
+      line-height: 1.3;
+      color: #f5f5f7;
+      letter-spacing: -0.02em;
+      font-weight: 630;
+      margin-bottom: 7px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .headlineMeta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: -1px 0 10px 0;
+      font-size: 12px;
+      color: #c9cdd6;
+      letter-spacing: 0.01em;
+      font-weight: 600;
+    }
+
+    .metaSource {
+      color: #d8dbe2;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    .metaDivider {
+      color: rgba(255,255,255,0.22);
+      font-size: 12px;
+    }
+
+    .metaTimestamp {
+      color: #c9cdd6;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .synopsis {
+      font-size: 13px;
+      line-height: 1.56;
+      color: #c4c7cf;
+      letter-spacing: -0.01em;
+      font-weight: 450;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .whyMatters {
+      margin-top: 11px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.03);
+      overflow: hidden;
+    }
+
+    .whyMattersLabel {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: #d1d5db;
+      margin-bottom: 6px;
+    }
+
+    .whyMattersText {
+      font-size: 11px;
+      line-height: 1.45;
+      color: #d1d5db;
+      letter-spacing: -0.01em;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .whyMatters.merchantTone {
+      border-color: rgba(134,239,172,0.16);
+      background: linear-gradient(180deg, rgba(134,239,172,0.05), rgba(255,255,255,0.02));
+    }
+
+    .whyMatters.crossborderTone {
+      border-color: rgba(251,191,36,0.16);
+      background: linear-gradient(180deg, rgba(251,191,36,0.05), rgba(255,255,255,0.02));
+    }
+
+    .whyMatters.operationsTone {
+      border-color: rgba(147,197,253,0.16);
+      background: linear-gradient(180deg, rgba(147,197,253,0.05), rgba(255,255,255,0.02));
+    }
+
+    .whyMatters.platformTone {
+      border-color: rgba(252,165,165,0.16);
+      background: linear-gradient(180deg, rgba(252,165,165,0.05), rgba(255,255,255,0.02));
+    }
+
+    .whyMatters.networkTone {
+      border-color: rgba(196,181,253,0.16);
+      background: linear-gradient(180deg, rgba(196,181,253,0.05), rgba(255,255,255,0.02));
+    }
+
+    .whyMatters.futureTone {
+      border-color: rgba(216,180,254,0.16);
+      background: linear-gradient(180deg, rgba(216,180,254,0.05), rgba(255,255,255,0.02));
+    }
+
+    .whyMatters.treasuryTone {
+      border-color: rgba(249,168,212,0.16);
+      background: linear-gradient(180deg, rgba(249,168,212,0.05), rgba(255,255,255,0.02));
+    }
+
+    .kw-player {
+      color: #9ec5ff;
+      font-weight: 700;
+    }
+
+    .breakingTicker {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      height: var(--ticker-height);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.025) 100%);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      box-shadow: var(--shadow-1);
+      overflow: hidden;
+      z-index: 40;
+    }
+
+    .breakingLabel {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(249,168,212,0.12);
+      border: 1px solid rgba(249,168,212,0.22);
+      color: #f9a8d4;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .breakingViewport {
+      position: relative;
+      flex: 1 1 auto;
+      height: 100%;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .breakingTrack {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+      white-space: nowrap;
+      will-change: transform;
+      transform: translateY(-50%);
+      animation: tickerScroll linear infinite;
+      animation-duration: var(--tickerDuration, 120s);
+      animation-play-state: running;
+    }
+
+    .breakingBlock {
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+      white-space: nowrap;
+    }
+
+    .breakingItem {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #e5e7eb;
+      font-size: 13px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .breakingDivider {
+      color: rgba(255,255,255,0.18);
+      font-size: 13px;
+    }
+
+    .breakingSource {
+      color: #a1a1aa;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    .breakingTopic {
+      color: #f5d0fe;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(240,171,252,0.18);
+      background: rgba(240,171,252,0.05);
+    }
+
+    .breakingImpact {
+      color: #86efac;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(134,239,172,0.18);
+      background: rgba(134,239,172,0.05);
+    }
+
+    .breakingHeadline {
+      color: #f5f5f7;
+    }
+
+    @keyframes scrollUp {
+      from { transform: translateY(0); }
+      to { transform: translateY(calc(-1 * var(--loopDistance, 1000px))); }
+    }
+
+    @keyframes tickerScroll {
+      from { transform: translate(0, -50%); }
+      to { transform: translate(calc(-1 * var(--tickerDistance, 1000px)), -50%); }
+    }
+  </style>
+</head>
+<body>
+  <div class="mainHeader">
+    <div class="headerLeft">
+      <div class="headerTitle">Merchant Intelligence Monitor</div>
+      <div class="liveRow">
+        <span class="livePill"><span class="liveDot"></span>Live</span>
+        <span id="refreshRow">Last refresh --:--:--</span>
+        <span class="refreshNote">Refreshes every 5 minutes</span>
+      </div>
+    </div>
+
+    <div class="headerClock">
+      <div class="clockRow" id="clockRow">EST --:--</div>
+      <div class="dateRow" id="dateRow">Loading date...</div>
+    </div>
+  </div>
+
+  <div class="themesBar">
+    <div class="themesLabel">Watching</div>
+    <div class="themesViewport">
+      <div class="themesTrack" id="themesTrack"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <section class="feedShell">
+      <div class="feedTitle">
+        <div class="feedTitleText">Merchant and Platform Signals</div>
+        <div class="feedTitleRight">Updated merchant payments developments</div>
+      </div>
+
+      <div class="viewport" id="feedViewport">
+        <div class="track" id="feedTrack"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="breakingTicker">
+    <div class="breakingLabel">Market Watch</div>
+    <div class="breakingViewport">
+      <div class="breakingTrack" id="breakingTrack"></div>
+    </div>
+  </div>
+
+  <script>
+    const REFRESH_MS = 5 * 60 * 1000;
+    const PIXELS_PER_SECOND_FEED = 7;
+    const PIXELS_PER_SECOND_TICKER = 28;
+    const HIGH_SIGNAL_COUNT = 4;
+    const MAX_ITEMS = 18;
+
+    const rssFeeds = [
+      { url: "https://www.paymentsdive.com/feeds/news/", source: "Payments Dive" },
+      { url: "https://www.finextra.com/rss/headlines.aspx", source: "Finextra" },
+      { url: "https://www.pymnts.com/feed/", source: "PYMNTS" },
+      { url: "https://www.ledgerinsights.com/feed/", source: "Ledger Insights" },
+      { url: "https://www.fintechfutures.com/feed/", source: "Fintech Futures" }
+    ];
+
+    const fallbackSignals = [
+      {
+        title: "Merchants are intensifying their focus on MDR and interchange optimization as payment acceptance costs remain under pressure.",
+        description: "Large merchants continue pushing for better pricing transparency, smarter routing, and improved acquiring outcomes because card acceptance costs are still affecting operating margin in a meaningful way.",
+        source: "Payments Dive",
+        pubDate: "2026-04-14T10:10:00-04:00",
+        topic: "MDR",
+        priority: 98
+      },
+      {
+        title: "Cross-border payout economics are becoming a more significant strategic issue for global platforms and merchants.",
+        description: "FX spreads, payout timing, local payment method acceptance, and corridor performance are increasingly influencing expansion decisions, checkout outcomes, and overall profitability for businesses operating across multiple markets.",
+        source: "Finextra",
+        pubDate: "2026-04-14T09:35:00-04:00",
+        topic: "Cross-border",
+        priority: 97
+      },
+      {
+        title: "Merchant-of-Record models are gaining traction as platforms look for cleaner tax and compliance operating structures.",
+        description: "MoR structures are receiving renewed attention from platforms managing VAT, GST, refunds, liability allocation, and onboarding across multiple countries because they can simplify how responsibility is managed.",
+        source: "Fintech Futures",
+        pubDate: "2026-04-14T09:00:00-04:00",
+        topic: "MoR",
+        priority: 96
+      },
+      {
+        title: "False declines remain one of the largest hidden sources of revenue leakage for digital merchants.",
+        description: "Authorization strategy, retry logic, issuer intelligence, and payment orchestration continue to matter because merchants are trying to protect checkout conversion without introducing more friction for valid customers.",
+        source: "PYMNTS",
+        pubDate: "2026-04-14T08:40:00-04:00",
+        topic: "Declines",
+        priority: 96
+      },
+      {
+        title: "Refund failure visibility is emerging as a core requirement for merchant operations teams.",
+        description: "Merchants increasingly want better lifecycle visibility, exception handling, and clearer escalation paths when refunds fail, stall, or require manual intervention, because these issues directly affect customer experience and support effort.",
+        source: "Payments Ops",
+        pubDate: "2026-04-14T08:10:00-04:00",
+        topic: "Refunds",
+        priority: 94
+      },
+      {
+        title: "AI-driven routing and authorization optimization are moving from experimentation to practical merchant adoption.",
+        description: "Merchants are evaluating AI-led approaches to improve gateway selection, issuer performance, and payment success rates because these tools can protect revenue without adding more complexity at checkout.",
+        source: "Finextra AI",
+        pubDate: "2026-04-14T07:50:00-04:00",
+        topic: "AI Routing",
+        priority: 95
+      },
+      {
+        title: "Stablecoins are receiving more serious attention for treasury and cross-border settlement use cases.",
+        description: "Enterprise interest is shifting toward practical utility, especially in areas where stablecoin rails may improve liquidity movement, settlement speed, and transparency in the transfer of value across borders.",
+        source: "Ledger Insights",
+        pubDate: "2026-04-14T07:25:00-04:00",
+        topic: "Stablecoins",
+        priority: 94
+      },
+      {
+        title: "Treasury modernization is becoming more relevant to merchant payments and not just to back-office finance teams.",
+        description: "Real-time visibility into liquidity, settlement status, and reconciliation is increasingly being viewed as part of payment intelligence because merchants want a tighter connection between cash visibility and payment performance.",
+        source: "Treasury Today",
+        pubDate: "2026-04-14T06:55:00-04:00",
+        topic: "Treasury",
+        priority: 91
+      }
+    ];
+
+    let liveSignals = [...fallbackSignals];
+
+    const tickerSignals = [
+      { topic: "MDR", source: "Payments Dive", headline: "Merchants are intensifying their focus on MDR and interchange optimization.", impact: "Margin Risk" },
+      { topic: "Cross-border", source: "Finextra", headline: "Cross-border payout and FX economics remain a top merchant concern.", impact: "Revenue Leakage" },
+      { topic: "MoR", source: "Fintech Futures", headline: "Merchant-of-Record models continue gaining traction for tax and compliance simplification.", impact: "Model Shift" },
+      { topic: "Declines", source: "PYMNTS", headline: "False declines continue to create meaningful revenue leakage for merchants.", impact: "Revenue Loss" },
+      { topic: "Refunds", source: "Payments Ops", headline: "Refund failure visibility is becoming critical for operations teams.", impact: "CX Risk" },
+      { topic: "AI Routing", source: "Finextra AI", headline: "AI-led routing is improving gateway and issuer performance.", impact: "Conversion Lift" },
+      { topic: "Stablecoins", source: "Ledger Insights", headline: "Stablecoins are gaining traction in treasury and settlement discussions.", impact: "Future Rail" },
+      { topic: "Treasury", source: "Treasury Today", headline: "Treasury modernization is improving liquidity and settlement visibility.", impact: "Ops Efficiency" }
+    ];
+
+    const themeChips = [
+      "MDR",
+      "Interchange",
+      "Cross-border",
+      "MoR",
+      "Refunds",
+      "Chargebacks",
+      "AI Routing",
+      "Stablecoins",
+      "Treasury",
+      "Stripe"
+    ];
+
+    const keywordRules = [
+      { cls: "kw-player", words: ["Stripe", "Visa", "Mastercard", "Adyen", "dLocal", "Xendit", "Paystack"] }
+    ];
+
+    function stripHtml(text) {
+      return (text || "")
+        .replace(/<script[\s\S]*?<\/script>/gi, "")
+        .replace(/<style[\s\S]*?<\/style>/gi, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;/gi, " ")
+        .replace(/&amp;/gi, "&")
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;/gi, "'")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function inferTopic(text) {
+      const t = text.toLowerCase();
+      if (t.includes("mdr") || t.includes("interchange") || t.includes("merchant fee")) return "MDR";
+      if (t.includes("merchant of record") || t.includes("mor")) return "MoR";
+      if (t.includes("cross-border") || t.includes("cross border") || t.includes("fx") || t.includes("payout")) return "Cross-border";
+      if (t.includes("refund")) return "Refunds";
+      if (t.includes("chargeback")) return "Chargebacks";
+      if (t.includes("decline") || t.includes("authorization")) return "Declines";
+      if (t.includes("stablecoin") || t.includes("tokenized")) return "Stablecoins";
+      if (t.includes("treasury") || t.includes("liquidity") || t.includes("settlement")) return "Treasury";
+      if (t.includes("ai") || t.includes("artificial intelligence") || t.includes("routing")) return "AI Routing";
+      if (t.includes("stripe")) return "Stripe";
+      if (t.includes("visa")) return "Visa";
+      if (t.includes("adyen")) return "Adyen";
+      if (t.includes("dlocal")) return "dLocal";
+      if (t.includes("paystack")) return "Paystack";
+      if (t.includes("xendit")) return "Xendit";
+      return "Merchant";
+    }
+
+    function inferPriority(text) {
+      const t = text.toLowerCase();
+      let p = 82;
+      if (t.includes("mdr") || t.includes("interchange")) p += 12;
+      if (t.includes("cross-border") || t.includes("cross border")) p += 10;
+      if (t.includes("merchant of record") || t.includes("mor")) p += 10;
+      if (t.includes("refund") || t.includes("decline") || t.includes("chargeback")) p += 8;
+      if (t.includes("stablecoin") || t.includes("treasury")) p += 8;
+      if (t.includes("stripe") || t.includes("visa") || t.includes("adyen")) p += 6;
+      return Math.min(p, 98);
+    }
+
+    function isRelevant(text) {
+      const t = text.toLowerCase();
+      return [
+        "merchant", "mdr", "interchange", "cross-border", "cross border", "payout",
+        "merchant of record", "mor", "refund", "chargeback", "decline",
+        "stablecoin", "treasury", "settlement", "routing", "authorization",
+        "stripe", "visa", "adyen", "dlocal", "paystack", "xendit"
+      ].some(term => t.includes(term));
+    }
+
+    function toSentence(text) {
+      let clean = stripHtml(text);
+      if (!clean) return "";
+      clean = clean.replace(/\s+/g, " ").trim();
+      if (!/[.!?]$/.test(clean)) clean += ".";
+      return clean;
+    }
+
+    async function fetchFeed(feed) {
+      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
+      const response = await fetch(apiUrl, { cache: "no-store" });
+      if (!response.ok) throw new Error(`Feed error: ${feed.source}`);
+      const data = await response.json();
+      if (!data.items || !Array.isArray(data.items)) return [];
+
+      return data.items.map(item => {
+        const combined = `${item.title || ""} ${stripHtml(item.description || item.content || "")}`;
+        return {
+          title: toSentence(item.title || ""),
+          description: toSentence(stripHtml(item.description || item.content || "").slice(0, 260)),
+          source: feed.source,
+          pubDate: item.pubDate || new Date().toISOString(),
+          topic: inferTopic(combined),
+          priority: inferPriority(combined)
+        };
+      }).filter(item => item.title && item.description && isRelevant(`${item.title} ${item.description}`));
+    }
+
+    function dedupeSignals(items) {
+      const seen = new Set();
+      const out = [];
+      for (const item of items) {
+        const key = item.title.toLowerCase().replace(/[^\w\s]/g, "").trim();
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(item);
+        }
+      }
+      return out;
+    }
+
+    async function refreshFromSources() {
+      try {
+        const results = await Promise.allSettled(rssFeeds.map(fetchFeed));
+        const merged = results
+          .filter(r => r.status === "fulfilled")
+          .flatMap(r => r.value);
+
+        if (merged.length > 0) {
+          liveSignals = dedupeSignals(merged)
+            .sort((a, b) => {
+              const pa = b.priority - a.priority;
+              if (pa !== 0) return pa;
+              return new Date(b.pubDate) - new Date(a.pubDate);
+            })
+            .slice(0, MAX_ITEMS);
+        }
+      } catch (err) {
+        console.error("Refresh failed:", err);
+      }
+
+      renderAll();
+    }
+
+    function getCategory(item) {
+      const text = (item.topic + " " + item.title + " " + item.description).toLowerCase();
+
+      if (text.includes("cross-border") || text.includes("fx") || text.includes("payout")) return "crossborder";
+      if (text.includes("mor")) return "platform";
+      if (text.includes("refund") || text.includes("chargeback") || text.includes("decline") || text.includes("routing")) return "operations";
+      if (text.includes("visa") || text.includes("mastercard")) return "network";
+      if (text.includes("stablecoin")) return "stablecoin";
+      if (text.includes("treasury") || text.includes("liquidity") || text.includes("reconciliation") || text.includes("settlement")) return "treasury";
+      return "merchant";
+    }
+
+    function getTagLabel(category) {
+      switch (category) {
+        case "merchant": return "MERCHANT";
+        case "operations": return "OPERATIONS";
+        case "platform": return "PLATFORM";
+        case "crossborder": return "CROSS-BORDER";
+        case "network": return "NETWORK";
+        case "stablecoin": return "STABLECOINS";
+        case "treasury": return "TREASURY";
+        default: return "UPDATE";
+      }
+    }
+
+    function getStatusTag(item) {
+      if (item.priority >= 95) return { label: "High", cls: "high" };
+      if (item.priority >= 89) return { label: "Market", cls: "market" };
+      return { label: "Watch", cls: "watch" };
+    }
+
+    function getWhyThisMatters(item) {
+      const text = (item.topic + " " + item.title + " " + item.description).toLowerCase();
+
+      if (text.includes("mdr") || text.includes("interchange")) {
+        return "This matters because payment cost pressure directly affects merchant margin, routing decisions, and acquiring strategy.";
+      }
+      if (text.includes("cross-border") || text.includes("fx") || text.includes("payout")) {
+        return "This matters because cross-border performance influences conversion, market expansion economics, and payout efficiency.";
+      }
+      if (text.includes("mor")) {
+        return "This matters because Merchant-of-Record design reshapes tax handling, compliance structure, refunds, and liability allocation.";
+      }
+      if (text.includes("refund") || text.includes("chargeback") || text.includes("decline") || text.includes("routing")) {
+        return "This matters because payment failures and orchestration decisions influence both revenue protection and customer experience.";
+      }
+      if (text.includes("visa") || text.includes("mastercard")) {
+        return "This matters because network-level changes can influence approval performance, economics, and merchant operating choices.";
+      }
+      if (text.includes("stablecoin")) {
+        return "This matters because stablecoin-led settlement may become a practical lever for treasury, cross-border movement, and faster value transfer.";
+      }
+      if (text.includes("treasury") || text.includes("liquidity") || text.includes("settlement")) {
+        return "This matters because merchants increasingly need payment intelligence to connect checkout outcomes with cash, settlement, and liquidity visibility.";
+      }
+      if (text.includes("stripe") || text.includes("adyen") || text.includes("dlocal") || text.includes("paystack") || text.includes("xendit")) {
+        return "This matters because major ecosystem players influence merchant operating models, payment design choices, and platform strategy.";
+      }
+
+      return "This development could influence merchant economics, operational resilience, or future payment architecture decisions.";
+    }
+
+    function getWhyTone(category) {
+      switch (category) {
+        case "merchant": return "merchantTone";
+        case "crossborder": return "crossborderTone";
+        case "operations": return "operationsTone";
+        case "platform": return "platformTone";
+        case "network": return "networkTone";
+        case "stablecoin": return "futureTone";
+        case "treasury": return "treasuryTone";
+        default: return "merchantTone";
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.innerText = text || "";
+      return div.innerHTML;
+    }
+
+    function highlightKeywords(text) {
+      let output = escapeHtml(text);
+      keywordRules.forEach(rule => {
+        rule.words.forEach(word => {
+          const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const regex = new RegExp(`\\b(${escaped})\\b`, "gi");
+          output = output.replace(regex, `<span class="${rule.cls}">$1</span>`);
+        });
+      });
+      return output;
+    }
+
+    function formatDateTime(dateStr) {
+      if (!dateStr) return "";
+      const date = new Date(dateStr);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+        timeZoneName: "short"
+      }).format(date);
+    }
+
+    function buildSignalDots(level) {
+      return `
+        <span class="signalDots">
+          <span class="signalDot ${level >= 1 ? "on" : ""}"></span>
+          <span class="signalDot ${level >= 2 ? "on" : ""}"></span>
+          <span class="signalDot ${level >= 3 ? "on" : ""}"></span>
+        </span>
+      `;
+    }
+
+    function getSignalLevel(priority) {
+      if (priority >= 95) return 3;
+      if (priority >= 89) return 2;
+      return 1;
+    }
+
+    function buildItemHTML(items, heroCount = 1) {
+      return items.map((item, index) => {
+        const category = getCategory(item);
+        const status = getStatusTag(item);
+        const signalLevel = getSignalLevel(item.priority);
+        const isHero = index < heroCount;
+
+        return `
+          <div class="item ${isHero ? "heroCard" : ""}">
+            <div class="metaRow">
+              <span class="tag ${category}">${getTagLabel(category)}</span>
+              <span class="statusTag ${status.cls}">${status.label}</span>
+              <span class="signalBadge">
+                ${buildSignalDots(signalLevel)}
+                <span>${signalLevel === 3 ? "High" : signalLevel === 2 ? "Med" : "Low"}</span>
+              </span>
+            </div>
+
+            <div class="headline">${highlightKeywords(item.title)}</div>
+
+            <div class="headlineMeta">
+              <span class="metaSource">${escapeHtml(item.source)}</span>
+              <span class="metaDivider">•</span>
+              <span class="metaTimestamp">${escapeHtml(formatDateTime(item.pubDate))}</span>
+            </div>
+
+            <div class="synopsis">${escapeHtml(item.description)}</div>
+
+            <div class="whyMatters ${getWhyTone(category)}">
+              <div class="whyMattersLabel">Why this matters</div>
+              <div class="whyMattersText">${escapeHtml(getWhyThisMatters(item))}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function buildHighSignalHTML(items) {
+      if (!items.length) return "";
+      return `
+        <div class="highSignalWrap">
+          <div class="highSignalTitle">Today’s Priority Themes</div>
+          ${items.map(item => `
+            <div class="highSignalItem">
+              <div class="highSignalHeadline">${escapeHtml(item.title)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function repeatUntilTallEnough(items, viewportHeight, estimatedItemHeight = 300) {
+      if (!items.length) return [];
+      const minItemsNeeded = Math.ceil((viewportHeight * 1.9) / estimatedItemHeight);
+      const repeated = [];
+      while (repeated.length < minItemsNeeded) repeated.push(...items);
+      return repeated;
+    }
+
+    function renderFeed() {
+      const viewport = document.getElementById("feedViewport");
+      const track = document.getElementById("feedTrack");
+
+      track.style.animation = "none";
+      track.innerHTML = "";
+
+      const ranked = liveSignals
+        .slice()
+        .sort((a, b) => b.priority - a.priority)
+        .slice(0, MAX_ITEMS);
+
+      const highSignal = ranked.slice(0, HIGH_SIGNAL_COUNT);
+      const regularItems = ranked.slice(HIGH_SIGNAL_COUNT);
+      const repeatedItems = repeatUntilTallEnough(
+        regularItems.length ? regularItems : ranked,
+        viewport.clientHeight,
+        305
+      );
+
+      const html = buildHighSignalHTML(highSignal) + buildItemHTML(repeatedItems, 1);
+
+      const block1 = document.createElement("div");
+      const block2 = document.createElement("div");
+      block1.className = "block";
+      block2.className = "block";
+      block1.innerHTML = html;
+      block2.innerHTML = html;
+
+      track.appendChild(block1);
+      track.appendChild(block2);
+
+      requestAnimationFrame(() => {
+        const blockHeight = block1.offsetHeight || 1400;
+        const durationSeconds = Math.max(blockHeight / PIXELS_PER_SECOND_FEED, 125);
+
+        track.style.setProperty("--loopDistance", `${blockHeight}px`);
+        track.style.setProperty("--duration", `${durationSeconds}s`);
+        track.style.animationPlayState = "running";
+
+        void track.offsetHeight;
+        track.style.animation = "";
+      });
+    }
+
+    function buildBreakingTickerHTML(items) {
+      return items.map(item => `
+        <div class="breakingItem">
+          <span class="breakingTopic">${escapeHtml(item.topic)}</span>
+          <span class="breakingSource">${escapeHtml(item.source)}</span>
+          <span class="breakingImpact">${escapeHtml(item.impact)}</span>
+          <span class="breakingHeadline">${escapeHtml(item.headline)}</span>
+          <span class="breakingDivider">•</span>
+        </div>
+      `).join("");
+    }
+
+    function renderBreakingTicker(items) {
+      const track = document.getElementById("breakingTrack");
+      track.style.animation = "none";
+      track.innerHTML = "";
+
+      const html = buildBreakingTickerHTML(items);
+
+      const block1 = document.createElement("div");
+      const block2 = document.createElement("div");
+      block1.className = "breakingBlock";
+      block2.className = "breakingBlock";
+      block1.innerHTML = html;
+      block2.innerHTML = html;
+
+      track.appendChild(block1);
+      track.appendChild(block2);
+
+      requestAnimationFrame(() => {
+        const blockWidth = block1.offsetWidth || 1500;
+        const durationSeconds = Math.max(blockWidth / PIXELS_PER_SECOND_TICKER, 48);
+
+        track.style.setProperty("--tickerDistance", `${blockWidth}px`);
+        track.style.setProperty("--tickerDuration", `${durationSeconds}s`);
+        track.style.animationPlayState = "running";
+
+        void track.offsetWidth;
+        track.style.animation = "";
+      });
+    }
+
+    function renderThemes(items) {
+      const track = document.getElementById("themesTrack");
+      track.innerHTML = items
+        .map(theme => `<span class="themeChip">${escapeHtml(theme)}</span>`)
+        .join("");
+    }
+
+    function getTime(zone) {
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone: zone,
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+        timeZoneName: "short"
+      }).format(new Date());
+    }
+
+    function getDate(zone) {
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone: zone,
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      }).format(new Date());
+    }
+
+    function updateClocks() {
+      document.getElementById("clockRow").textContent = `${getTime("America/New_York")}`;
+      document.getElementById("dateRow").textContent = getDate("America/New_York");
+    }
+
+    function updateRefreshStamp() {
+      const now = new Date();
+      const stamp = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+        timeZoneName: "short"
+      }).format(now);
+      document.getElementById("refreshRow").textContent = `Last refresh ${stamp}`;
+    }
+
+    function renderAll() {
+      renderFeed();
+      renderBreakingTicker(tickerSignals);
+      renderThemes(themeChips);
+      updateRefreshStamp();
+    }
+
+    updateClocks();
+    updateRefreshStamp();
+    renderAll();
+    refreshFromSources();
+
+    setInterval(updateClocks, 1000);
+    setInterval(refreshFromSources, REFRESH_MS);
+    window.addEventListener("resize", renderAll);
+  </script>
+</body>
+</html>
